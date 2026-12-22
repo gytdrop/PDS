@@ -52,7 +52,7 @@ Gazebo Sim resolves `model://<name>` URIs using `GZ_SIM_RESOURCE_PATH` and `SDF_
 export PARTS_LIB="$HOME/Documents/PROJECTS/DC- Drone Club/Parts_library"
 export GZ_SIM_RESOURCE_PATH="$PARTS_LIB:${GZ_SIM_RESOURCE_PATH:-}"
 export SDF_PATH="$PARTS_LIB:${SDF_PATH:-}"
-export GZ_SIM_PHYSICS_ENGINE_PATH="/usr/lib/gz-physics-7/engine-plugins:${GZ_SIM_PHYSICS_ENGINE_PATH:-}"
+export GZ_SIM_PHYSICS_ENGINE_PATH="$(dirname "$(find /usr/lib -name 'libgz-physics-bullet-featherstone-plugin.so' 2>/dev/null | head -n 1)" 2>/dev/null || echo /usr/lib/gz-physics-7/engine-plugins):${GZ_SIM_PHYSICS_ENGINE_PATH:-}"
 export PX4_GZ_PHYSICS_ENGINE="gz-physics-bullet-featherstone-plugin"
 ```
 
@@ -165,6 +165,14 @@ motor_fl::motor_base    motor_fr::motor_base            motor_rl::motor_base    
 ---
 
 ## 🛠️ How to Swap Components (Modular Customization)
+
+### Quick Toggle (Recommended): `scripts/apply_variant.py`
+Use JSON presets in [`../config/variants/`](../config/variants/) to switch motors, props, or sensors and automatically regenerate `modular_drone/model.sdf`, `airframes/4025_gz_modular_drone`, and `config/ros_gz_bridge.yaml`:
+```bash
+python3 scripts/apply_variant.py --list
+python3 scripts/apply_variant.py minimal_no_lidar   # Toggle LiDAR off & recompute hover throttle
+python3 scripts/apply_variant.py default            # Restore 5" quad with Livox Mid-360
+```
 
 ### Scenario A: Switching from 5" Agile Quad to 8" Long-Range Endurance Quad
 

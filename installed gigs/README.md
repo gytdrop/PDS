@@ -1,6 +1,6 @@
 # Installed Gigs & Simulation Tooling 🛠️
 
-This directory aggregates shortcuts, symlinks, and runtimes for all autonomous flight and simulation software installed on this workstation.
+This directory aggregates shortcuts, launchers, and tooling docs for the autonomous flight and simulation stack. Host-specific symlinks (`PX4-Autopilot`, `MicroXRCEAgent`, `ros2`, etc.) are not committed to git — run `../setup_modular_drone.sh --fix` to create them for your local user.
 
 ---
 
@@ -93,12 +93,18 @@ ros2 run px4_ros_com px4_teleop_key.py
 ./start_sim.sh --headless
 
 # Select specific airframe (default is gz_x500):
-./start_sim.sh -m gz_x500
+./start_sim.sh -m modular_drone --bridge
+
+# Headless mode with ROS 2 bridge (runs Gazebo physics server + ros_gz_bridge):
+./start_sim.sh --headless --bridge
+
+# Override spawn yaw if needed (default: 0 for all models):
+SPAWN_YAW=0 ./start_sim.sh -m gz_x500
 
 # Check simulation process status & ports:
 ./start_sim.sh --status
 
-# Stop all simulation processes and clean up ports:
+# Gracefully stop simulation processes (SIGTERM + tracked PID cleanup):
 ./start_sim.sh --kill
 ```
 

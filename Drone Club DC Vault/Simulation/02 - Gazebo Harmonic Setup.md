@@ -69,7 +69,7 @@ Gazebo Sim defaults to DART (`gz-physics-dartsim-plugin`), which is not bundled 
 ### 1. Export Plugin Discovery Path:
 Add the engine plugin path to your shell environment or launch scripts:
 ```bash
-export GZ_SIM_PHYSICS_ENGINE_PATH=/usr/lib/gz-physics-7/engine-plugins:${GZ_SIM_PHYSICS_ENGINE_PATH}
+export GZ_SIM_PHYSICS_ENGINE_PATH="$(dirname "$(find /usr/lib -name 'libgz-physics-bullet-featherstone-plugin.so' 2>/dev/null | head -n 1)" 2>/dev/null || echo /usr/lib/gz-physics-7/engine-plugins):${GZ_SIM_PHYSICS_ENGINE_PATH:-}"
 ```
 
 ### 2. PX4 SITL Engine Loading:

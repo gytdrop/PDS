@@ -57,7 +57,7 @@ All technical documentation, architectural decision records, and operational gui
 2. Select **"Open folder as vault"**.
 3. Choose the directory:
    ```plaintext
-   /home/gytdrop/Documents/PROJECTS/DC- Drone Club/Drone Club DC Vault
+   <repo-root>/Drone Club DC Vault
    ```
 4. **Graph View Configuration**:
    The vault includes preconfigured graph settings (`.obsidian/graph.json`) with semantic color groups:
@@ -120,9 +120,10 @@ Parts_library/
 
 ### 🎯 Key Engineering Innovations:
 1. **Actuator Multiplexing**: Top-level `MulticopterMotorModel` plugins declared in `modular_drone/model.sdf` listening on `/modular_drone/command/motor_speed` with actuators 0–3, overcoming Gazebo Harmonic sub-model topic isolation.
-2. **PX4 Airframe Integration**: Integrated as airframe `4025_gz_modular_drone` inside `PX4-Autopilot/ROMFS/px4fmu_common/init.d-posix/airframes/`.
-3. **Physics Stability**: Tuned for **Bullet Featherstone (`gz-physics-bullet-featherstone-plugin`)**, eliminating constraint instability and providing smooth real-time flight on Arch Linux and Ubuntu.
-4. **C++ Plugin Stack**: Custom system lifecycle plugin in [`plugins/custom_drone_plugin/`](plugins/custom_drone_plugin/) compiled automatically during setup.
+2. **PX4 Airframe Integration**: Canonical airframe stored at [`airframes/4025_gz_modular_drone`](airframes/4025_gz_modular_drone) (`KM=±0.016`, `MPC_THR_HOVER=0.28`) and synced into `PX4-Autopilot` by `./setup_modular_drone.sh --fix`.
+3. **One-Command Variant Toggling**: Switch props, motors, or sensors with `python3 scripts/apply_variant.py <preset>` (presets in [`config/variants/`](config/variants/)), keeping SDF, PX4 airframe, and [`config/ros_gz_bridge.yaml`](config/ros_gz_bridge.yaml) in sync.
+4. **Physics Stability**: Tuned for **Bullet Featherstone (`gz-physics-bullet-featherstone-plugin`)** with symmetric rotor inertia, connected arm geometry, and 12 mm battery ground clearance — verified by [`tests/validate_models.py`](tests/validate_models.py) and [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+5. **C++ Plugin Stack**: Custom system lifecycle plugin stub in [`plugins/custom_drone_plugin/`](plugins/custom_drone_plugin/) compiled automatically during setup.
 
 ---
 
@@ -256,25 +257,44 @@ flowchart TD
 ## 📁 Repository Structure
 
 ```plaintext
-DC- Drone Club/
+PDS/
+├── .devcontainer/devcontainer.json      # VS Code DevContainer config (Jazzy + Harmonic)
+├── .github/workflows/ci.yml             # CI: bash -n, shellcheck, validate_models.py
 ├── .gitignore                           # Git ignore policy (build artifacts, volatile caches)
+├── Dockerfile                           # Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic image
+├── docker-compose.yml                   # Reproducible dev & ros_gz_bridge services
 ├── README.md                            # Primary repository documentation (this file)
-├── setup_modular_drone.sh               # 56-point system doctor, auto-installer & launcher
+├── setup_modular_drone.sh               # Diagnostic doctor, auto-configurer & launcher
 ├── start_modular_drone.sh               # Standalone Gazebo launcher & C++ plugin builder
 │
+├── airframes/                           # Canonical PX4 airframe definitions (source of truth)
+│   └── 4025_gz_modular_drone            # Tuned for modular_drone (KM=±0.016, MPC_THR_HOVER=0.28)
+│
+├── config/
+│   ├── ros_gz_bridge.yaml               # Gazebo Harmonic <-> ROS 2 topic bridge mappings
+│   └── variants/                        # One-command drone presets (JSON)
+│       ├── default.json                 # 5" quad with Livox Mid-360 LiDAR
+│       └── minimal_no_lidar.json        # Lightweight 5" quad without LiDAR
+│
+├── launch/
+│   └── bridge.launch.py                 # ROS 2 launch file for ros_gz_bridge
+│
+├── scripts/
+│   └── apply_variant.py                 # Syncs SDF, PX4 airframe, and bridge from a preset
+│
+├── tests/
+│   └── validate_models.py               # Validates XML, inertias, clearances, airframe parity
+│
 ├── Parts_library/                       # Master modular CAD & SDFormat parts library
-│   ├── chassis/                         # Center frame and motor arm linkages
-│   ├── t_motor_f60/                     # Brushless propulsion units & aerodynamics
-│   ├── livox_mid360/                    # 3D LiDAR sensor definitions
-│   ├── modular_drone/                   # Composite drone assembly (SDFormat 1.9)
-│   ├── preview_world.sdf                # Standalone preview world (Featherstone engine)
+│   ├── chassis/                         # Center frame, arms, battery & skid collisions
+│   ├── t_motor_f60/                     # Brushless propulsion units & symmetric inertia
+│   ├── livox_mid360/                    # 3D GPU ray LiDAR FOV approximation
+│   ├── modular_drone/                   # Composite drone assembly (SDFormat 1.8)
+│   ├── preview_world.sdf                # Standalone preview world (Bullet + sensor systems)
 │   └── README.md                        # Parts library technical specification
 │
 ├── plugins/                             # Custom C++ Gazebo simulation plugins
-│   └── custom_drone_plugin/             # High-performance simulation system plugin
-│       ├── CMakeLists.txt
-│       ├── include/
-│       └── src/StandardPlugin.cpp
+│   └── custom_drone_plugin/             # System lifecycle plugin stub
 │
 ├── Drone Club DC Vault/                 # Obsidian Engineering Knowledge Base
 │   ├── Welcome.md                       # Knowledge base entry & search shortcuts
@@ -283,38 +303,14 @@ DC- Drone Club/
 │   ├── README.md                        # Vault organization & tagging conventions
 │   ├── .obsidian/                       # Vault configuration & color graph layout
 │   └── Simulation/                      # 10-step curriculum runbooks & references
-│       ├── 00 - Day One Zero-to-Hero Quickstart.md
-│       ├── 01 - PX4 Autopilot SITL Setup.md
-│       ├── 02 - Gazebo Harmonic Setup.md
-│       ├── 03 - Micro XRCE-DDS & ROS 2 Setup.md
-│       ├── 04 - Shell Environment & Launch Automation.md
-│       ├── 05 - QGroundControl Setup.md
-│       ├── 06 - Smoke Test & Flight Verification.md
-│       ├── 07 - Sample Drone Flight.md
-│       ├── 08 - Performance & Troubleshooting Guide.md
-│       ├── 09 - Modular Drone & Parts Library Setup.md
-│       ├── Gazebo_Modular_Drone_Architecture.md
-│       ├── Installed Gigs & Simulation Tooling.md
-│       ├── Quick Reference & Launch Script.md
-│       ├── PX4 ROS2 Migration Ledger.md
-│       └── Old Stack - ArduPilot/       # Preserved legacy ArduPilot documentation
 │
-├── installed gigs/                      # Primary simulation binaries, launchers & shortcuts
-│   ├── start_sim.sh                     # Unified multi-pane simulation orchestrator
-│   ├── px4-teleop                       # Interactive keyboard teleoperation launcher
-│   ├── ros2-shell                       # Containerized ROS 2 development subshell
-│   ├── MicroXRCEAgent                   # Symlink to DDS bridge binary
-│   ├── PX4-Autopilot                    # Symlink to PX4 repository
-│   ├── px4_ros2_ws                      # Symlink to ROS 2 autonomy workspace
-│   ├── QGroundControl.AppImage          # Symlink to GCS AppImage
-│   ├── Model/                           # Symlinks to Parts_library models
+├── installed gigs/                      # Unified launcher & tooling docs
+│   ├── start_sim.sh                     # Hardened tmux orchestrator (--bridge, SIGTERM, safe quoting)
+│   ├── setup_modular_drone.sh           # Relative symlink to ../setup_modular_drone.sh
+│   ├── Model/                           # Relative symlinks to Parts_library models
 │   ├── README.md                        # Detailed tooling documentation
-│   └── PX4_MIGRATION_LEDGER.md          # Comprehensive ArduPilot -> PX4 migration records
+│   └── PX4_MIGRATION_LEDGER.md          # ArduPilot -> PX4 migration records
 │
-├── docs/                                # Additional engineering & architectural references
-│   └── Obsidian/Robotics/               # Architectural reference mirror
-│
-├── parts_library/                       # Backward-compatibility symlinks to Parts_library
 └── legacy_ardupilot/                    # Archived legacy scripts & flight models
 ```
 

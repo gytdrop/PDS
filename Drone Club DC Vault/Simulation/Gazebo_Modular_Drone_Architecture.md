@@ -2,7 +2,7 @@
 
 ## 1. Directory Topology
 ```text
-parts_library/
+Parts_library/
 ├── chassis/                 # Central airframe & inertial root
 ├── t_motor_f60/             # Motor link + rotor link + joint + motor plugin
 ├── livox_mid360/            # GPU LiDAR sensor module

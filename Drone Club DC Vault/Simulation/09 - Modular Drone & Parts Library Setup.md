@@ -124,7 +124,7 @@ Add the `Parts_library` search paths to your `~/.bashrc` (works anywhere the pro
 export PARTS_LIB="$(pwd)/Parts_library"
 export GZ_SIM_RESOURCE_PATH="$PARTS_LIB:$HOME/PX4-Autopilot/Tools/simulation/gz/models:$HOME/PX4-Autopilot/Tools/simulation/gz/worlds:${GZ_SIM_RESOURCE_PATH:-}"
 export SDF_PATH="$PARTS_LIB:${SDF_PATH:-}"
-export GZ_SIM_PHYSICS_ENGINE_PATH="/usr/lib/gz-physics-7/engine-plugins:${GZ_SIM_PHYSICS_ENGINE_PATH:-}"
+export GZ_SIM_PHYSICS_ENGINE_PATH="$(dirname "$(find /usr/lib -name 'libgz-physics-bullet-featherstone-plugin.so' 2>/dev/null | head -n 1)" 2>/dev/null || echo /usr/lib/gz-physics-7/engine-plugins):${GZ_SIM_PHYSICS_ENGINE_PATH:-}"
 export PX4_GZ_PHYSICS_ENGINE="gz-physics-bullet-featherstone-plugin"
 ```
 

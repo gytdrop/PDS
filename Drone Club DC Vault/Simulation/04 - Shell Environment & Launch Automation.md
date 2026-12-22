@@ -54,7 +54,7 @@ cat << 'EOF' >> ~/.bashrc
 export PATH=$HOME/.local/bin:$PATH
 
 # 2. Gazebo Harmonic physics engine (Bullet Featherstone for Arch Linux)
-export GZ_SIM_PHYSICS_ENGINE_PATH=/usr/lib/gz-physics-7/engine-plugins:${GZ_SIM_PHYSICS_ENGINE_PATH}
+export GZ_SIM_PHYSICS_ENGINE_PATH="$(dirname "$(find /usr/lib -name 'libgz-physics-bullet-featherstone-plugin.so' 2>/dev/null | head -n 1)" 2>/dev/null || echo /usr/lib/gz-physics-7/engine-plugins):${GZ_SIM_PHYSICS_ENGINE_PATH:-}"
 
 # 3. Gazebo model and world discovery paths (including Modular Parts Library)
 export PARTS_LIB="$HOME/Documents/PROJECTS/DC- Drone Club/Parts_library"
@@ -91,7 +91,7 @@ cat << 'EOF' >> ~/.zshrc
 # --- PX4 Autopilot + Gazebo Harmonic + ROS 2 Paths ---
 # ========================================================
 export PATH=$HOME/.local/bin:$PATH
-export GZ_SIM_PHYSICS_ENGINE_PATH=/usr/lib/gz-physics-7/engine-plugins:${GZ_SIM_PHYSICS_ENGINE_PATH}
+export GZ_SIM_PHYSICS_ENGINE_PATH="$(dirname "$(find /usr/lib -name 'libgz-physics-bullet-featherstone-plugin.so' 2>/dev/null | head -n 1)" 2>/dev/null || echo /usr/lib/gz-physics-7/engine-plugins):${GZ_SIM_PHYSICS_ENGINE_PATH:-}"
 export PARTS_LIB="$HOME/Documents/PROJECTS/DC- Drone Club/Parts_library"
 export GZ_SIM_RESOURCE_PATH="$PARTS_LIB:$HOME/PX4-Autopilot/Tools/simulation/gz/models:$HOME/PX4-Autopilot/Tools/simulation/gz/worlds:${GZ_SIM_RESOURCE_PATH}"
 export SDF_PATH="$PARTS_LIB:${SDF_PATH:-}"

@@ -41,7 +41,7 @@ The source files and scripts reside in the project directory at `../../installed
 
 ## 🩺 System Doctor & Setup Automation (`setup_modular_drone.sh`)
 
-Located at the repository root, [`setup_modular_drone.sh`](file:///home/gytdrop/Documents/PROJECTS/DC-%20Drone%20Club/setup_modular_drone.sh) audits and repairs all 56 gates of the simulation stack:
+Located at the repository root, [`setup_modular_drone.sh`](../../setup_modular_drone.sh) audits and repairs the simulation stack:
 
 ```bash
 # Display help and CLI options:
