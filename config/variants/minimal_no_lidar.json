@@ -1,0 +1,29 @@
+{
+  "name": "minimal_no_lidar",
+  "description": "Lightweight 5-inch agile quadrotor with LiDAR removed for higher RTF and flight testing",
+  "model_pose": "0 0 0.05 0 0 0",
+  "motor": {
+    "uri": "model://t_motor_f60",
+    "mount_xy": 0.15,
+    "mount_z": 0.03,
+    "time_constant_up": 0.0125,
+    "time_constant_down": 0.025,
+    "max_rot_velocity": 2200.0,
+    "motor_constant": 8.54858e-06,
+    "moment_constant": 0.016,
+    "rotor_drag_coefficient": 8.06428e-05,
+    "rolling_moment_coefficient": 1e-06,
+    "rotor_velocity_slowdown_sim": 10
+  },
+  "sensor": {
+    "enabled": false,
+    "name": "lidar",
+    "uri": "model://livox_mid360",
+    "child_link": "livox_base",
+    "pose": "0.12 0 0.05 0 0.174533 0",
+    "ros_topic": "/livox/points",
+    "gz_topic": "/model/modular_drone/livox_lidar/scan/points",
+    "ros_type": "sensor_msgs/msg/PointCloud2",
+    "gz_type": "gz.msgs.PointCloudPacked"
+  }
+}

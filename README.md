@@ -1,6 +1,8 @@
-# Drone Club Autonomous Simulation & Flight Stack 🛸
+# PDS — Project Drone Simulation 🛸
 
-A high-performance, modular robotics simulation and autonomous avionics pipeline integrating **PX4 Autopilot (v1.17)**, **Gazebo Harmonic (8.15.0)** with **Bullet Featherstone Physics**, **Micro XRCE-DDS**, and **ROS 2 (Jazzy / Humble)** on Linux (Arch Linux & Ubuntu 22.04 / 24.04 LTS).
+**PDS (Project Drone Simulation)** is a core initiative for the **Drone Club (under formation)** at the **Central University of Haryana (CUH)**, developed under the supervision of **Anant Sir**.
+
+It provides a high-performance, modular robotics simulation and autonomous avionics pipeline integrating **PX4 Autopilot (v1.17)**, **Gazebo Harmonic (8.15.0)** with **Bullet Featherstone Physics**, **Micro XRCE-DDS**, and **ROS 2 (Jazzy / Humble)** on Linux (Arch Linux & Ubuntu 22.04 / 24.04 LTS).
 
 The stack is coupled with an engineering knowledge base located in [`Drone Club DC Vault/`](Drone%20Club%20DC%20Vault), maintaining bidirectional links between physical CAD/SDF assemblies, simulation runbooks, and control software.
 
@@ -16,6 +18,7 @@ The stack is coupled with an engineering knowledge base located in [`Drone Club 
 7. [📁 Repository Structure](#-repository-structure)
 8. [🎮 Key Controls Reference (`px4-teleop`)](#-key-controls-reference-px4-teleop)
 9. [⚙️ Git & Workspace Synchronization Policy](#️-git--workspace-synchronization-policy)
+10. [👥 About the Project & Core Team](#-about-the-project--core-team)
 
 ---
 
@@ -353,3 +356,24 @@ git commit -m "feat: complete modular drone simulation stack and obsidian knowle
 git push -u origin main
 ```
 Remote origin: [`https://github.com/gytdrop/PDS.git`](https://github.com/gytdrop/PDS.git)
+
+---
+
+## 👥 About the Project & Core Team
+
+**Project Name:** Project Drone Simulation (PDS)  
+**Initiative:** Core foundational project of the upcoming **Drone Club** *(currently under formation)*  
+**Institution:** **Central University of Haryana (CUH)**  
+**Faculty Supervision:** **Anant Sir**
+
+### Core & Foundation Team — B.Tech. CSE (Batch 2024–2028)
+- **Shaik Akthar**
+- **Kartikey Rajbhar**
+- **Theegala Ashrith**
+- **Abhay Singla**
+- **Mans Thakur**
+- **Azad**
+- **Purushottam**
+
+> *Note: As the Drone Club at the Central University of Haryana is being formally established, this repository serves as its open engineering foundation for simulation, autonomous flight research, and onboarding future batches.*
+

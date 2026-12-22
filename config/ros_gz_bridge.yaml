@@ -1,6 +1,5 @@
-# ros_gz_bridge configuration mapping Gazebo Harmonic topics to ROS 2.
-# Matches topics declared in Parts_library/modular_drone/model.sdf and
-# Parts_library/livox_mid360/model.sdf.
+# ros_gz_bridge configuration (generated from variant 'default').
+# Matches topics declared in Parts_library/modular_drone/model.sdf.
 
 - ros_topic_name: "/clock"
   gz_topic_name: "/world/default/clock"

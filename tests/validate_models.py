@@ -19,7 +19,6 @@ def check_sdfs() -> float:
     sdfs = sorted(PARTS_LIB.rglob("*.sdf"))
     assert len(sdfs) >= 5, f"Expected >= 5 SDF files under {PARTS_LIB}, found {sdfs}"
 
-    total_mass = 0.0
     for path in sdfs:
         root = ET.parse(path).getroot()
         for link in root.findall(".//link"):
@@ -41,13 +40,20 @@ def check_sdfs() -> float:
                     )
             mass_el = link.find("inertial/mass")
             if mass_el is not None and path.name == "model.sdf":
-                m = float(mass_el.text)
-                assert m > 0, f"Non-positive mass in {path.relative_to(ROOT)}:{name}"
-                if path.parent.name == "t_motor_f60":
-                    total_mass += 4 * m
-                elif path.parent.name in ("chassis", "livox_mid360"):
-                    total_mass += m
+                assert float(mass_el.text) > 0, (
+                    f"Non-positive mass in {path.relative_to(ROOT)}:{name}"
+                )
         print(f"OK  XML + inertia: {path.relative_to(ROOT)}")
+
+    # Compute AUW from actual <include> entries in modular_drone/model.sdf
+    md = ET.parse(PARTS_LIB / "modular_drone" / "model.sdf").getroot()
+    total_mass = 0.0
+    for inc in md.findall(".//include"):
+        uri = (inc.findtext("uri") or "").replace("model://", "").strip("/")
+        sub_sdf = PARTS_LIB / uri / "model.sdf"
+        assert sub_sdf.is_file(), f"Included model not found: {uri}"
+        sub_root = ET.parse(sub_sdf).getroot()
+        total_mass += sum(float(el.text) for el in sub_root.findall(".//link/inertial/mass"))
     return total_mass
 
 
