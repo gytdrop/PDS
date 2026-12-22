@@ -132,4 +132,4 @@ SPAWN_YAW=0 ./start_sim.sh -m gz_x500
 
 ## 📚 Migration Reference
 For full details on the ArduPilot to PX4 migration and verification gates, consult:
-- [`PX4_MIGRATION_LEDGER.md`](PX4_MIGRATION_LEDGER.md) (also available in Obsidian at `Drone Club DC Vault/Simulation/PX4 ROS2 Migration Ledger.md`)
+- [`PX4 ROS2 Migration Ledger.md`](../Drone%20Club%20DC%20Vault/Simulation/PX4%20ROS2%20Migration%20Ledger.md)

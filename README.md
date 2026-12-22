@@ -308,8 +308,7 @@ PDS/
 │   ├── start_sim.sh                     # Hardened tmux orchestrator (--bridge, SIGTERM, safe quoting)
 │   ├── setup_modular_drone.sh           # Relative symlink to ../setup_modular_drone.sh
 │   ├── Model/                           # Relative symlinks to Parts_library models
-│   ├── README.md                        # Detailed tooling documentation
-│   └── PX4_MIGRATION_LEDGER.md          # ArduPilot -> PX4 migration records
+│   └── README.md                        # Detailed tooling documentation
 │
 └── legacy_ardupilot/                    # Archived legacy scripts & flight models
 ```
