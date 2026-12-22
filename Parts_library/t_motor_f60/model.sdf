@@ -87,10 +87,10 @@
         <pose>0 0 0.006 0 0 0</pose>
         <mass>0.009</mass>
         <inertia>
-          <ixx>1.2e-06</ixx>
+          <ixx>6.6e-06</ixx>
           <ixy>0.0</ixy>
           <ixz>0.0</ixz>
-          <iyy>1.2e-05</iyy>
+          <iyy>6.6e-06</iyy>
           <iyz>0.0</iyz>
           <izz>1.3e-05</izz>
         </inertia>
@@ -200,7 +200,7 @@
         <pose>0 0 0.012 0 0 0</pose>
         <geometry>
           <cylinder>
-            <radius>0.065</radius>
+            <radius>0.0675</radius>
             <length>0.004</length>
           </cylinder>
         </geometry>

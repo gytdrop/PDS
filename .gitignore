@@ -17,7 +17,6 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 *$py.class
-*.so
 .Python
 env/
 venv/
@@ -61,7 +60,6 @@ dataman
 dataman.log
 *.bag
 *.mcap
-/tmp/
 *.swp
 *~
 *.bak

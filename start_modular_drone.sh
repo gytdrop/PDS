@@ -10,12 +10,6 @@ command -v gz >/dev/null 2>&1 || command -v ign >/dev/null 2>&1 || MISSING_DEPS+
 command -v cmake >/dev/null 2>&1 || MISSING_DEPS+=("cmake")
 command -v g++ >/dev/null 2>&1 || MISSING_DEPS+=("g++")
 
-# Python trimesh check for CAD inertia calculation
-python3 -c "import trimesh" >/dev/null 2>&1 || {
-  echo "[-] Python 'trimesh' not detected. Installing user-level dependency..."
-  pip install --user --break-system-packages trimesh numpy scipy 2>/dev/null || pip install --user trimesh numpy scipy || MISSING_DEPS+=("python-trimesh")
-}
-
 if [ ${#MISSING_DEPS[@]} -ne 0 ]; then
   echo "[-] ERROR: Critical missing dependencies: ${MISSING_DEPS[*]}"
   echo "    Install them via your package manager (e.g., pacman -S cmake gcc gz-harmonic or apt install cmake g++)"
@@ -26,7 +20,7 @@ echo "[+] All system binaries verified."
 
 # Paths and Environment Setup
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PARTS_LIBRARY="$PROJECT_ROOT/parts_library"
+PARTS_LIBRARY="$PROJECT_ROOT/Parts_library"
 PLUGIN_BUILD_DIR="$PROJECT_ROOT/plugins/custom_drone_plugin/build"
 
 # Compile Custom C++ System Plugins if modified or unbuilt
@@ -38,9 +32,9 @@ if [ -d "$PROJECT_ROOT/plugins/custom_drone_plugin" ]; then
 fi
 
 # Export Gazebo Resource Paths
-export GZ_SIM_RESOURCE_PATH="${PARTS_LIBRARY}:${PROJECT_ROOT}/Parts_library:${GZ_SIM_RESOURCE_PATH}"
-export GAZEBO_MODEL_PATH="${PARTS_LIBRARY}:${PROJECT_ROOT}/Parts_library:${GAZEBO_MODEL_PATH}"
-export GZ_SIM_SYSTEM_PLUGIN_PATH="${PLUGIN_BUILD_DIR}:${GZ_SIM_SYSTEM_PLUGIN_PATH}"
+export GZ_SIM_RESOURCE_PATH="${PARTS_LIBRARY}:${GZ_SIM_RESOURCE_PATH:-}"
+export GAZEBO_MODEL_PATH="${PARTS_LIBRARY}:${GAZEBO_MODEL_PATH:-}"
+export GZ_SIM_SYSTEM_PLUGIN_PATH="${PLUGIN_BUILD_DIR}:${GZ_SIM_SYSTEM_PLUGIN_PATH:-}"
 
 echo "[+] Environment Configured:"
 echo "    GZ_SIM_RESOURCE_PATH: $GZ_SIM_RESOURCE_PATH"

@@ -149,7 +149,9 @@
         <pose>0 0 0.010 0 0 0</pose>
         <always_on>true</always_on>
         <update_rate>10.0</update_rate>
-        <visualize>true</visualize>
+        <!-- Default false to preserve RTF on systems without dGPU; set true to debug rays -->
+        <visualize>false</visualize>
+        <!-- Note: uniform gpu_lidar approximation of Mid-360 FOV, not a non-repetitive rosette scan -->
         <topic>/model/modular_drone/livox_lidar/scan</topic>
         <lidar>
           <scan>

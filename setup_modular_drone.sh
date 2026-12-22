@@ -40,6 +40,10 @@ VAULT_DIR="$PROJECT_ROOT/Drone Club DC Vault"
 GIGS_DIR="$PROJECT_ROOT/installed gigs"
 PX4_DIR="$HOME/PX4-Autopilot"
 QGC_APPIMAGE="$HOME/QGroundControl.AppImage"
+# Pinned defaults for reproducible installs (override via env vars)
+PX4_REF="${PX4_REF:-v1.15.4}"
+QGC_URL="${QGC_URL:-https://github.com/mavlink/qgroundcontrol/releases/download/v4.4.3/QGroundControl.AppImage}"
+ROS_DOCKER_IMAGE="${ROS_DOCKER_IMAGE:-ros:humble-ros-base-jammy}"
 
 # ------------------------------------------------------------------------------
 # Help & Usage
@@ -199,15 +203,15 @@ install_system_deps() {
 
     # Download QGroundControl if missing
     if [ ! -f "$QGC_APPIMAGE" ]; then
-        log_info "Downloading QGroundControl AppImage to $QGC_APPIMAGE..."
-        curl -L "https://d176tv9ibo4jno.cloudfront.net/latest/QGroundControl.AppImage" -o "$QGC_APPIMAGE"
+        log_info "Downloading QGroundControl AppImage from $QGC_URL to $QGC_APPIMAGE..."
+        curl -fL "$QGC_URL" -o "$QGC_APPIMAGE"
         chmod +x "$QGC_APPIMAGE"
     fi
 
     # Clone PX4 if missing
     if [ ! -d "$PX4_DIR" ]; then
-        log_info "Cloning PX4-Autopilot repository to $PX4_DIR..."
-        git clone https://github.com/PX4/PX4-Autopilot.git "$PX4_DIR" --recursive
+        log_info "Cloning PX4-Autopilot ($PX4_REF) repository to $PX4_DIR..."
+        git clone --branch "$PX4_REF" --depth 1 https://github.com/PX4/PX4-Autopilot.git "$PX4_DIR" --recursive
     fi
 }
 
@@ -234,12 +238,15 @@ else
 fi
 
 # Physics Engine Plugin Check
+PHYSICS_ENGINE_DIR="/usr/lib/gz-physics-7/engine-plugins"
 if [ -n "$PHYSICS_PLUGIN_PATH" ] && [ -f "$PHYSICS_PLUGIN_PATH" ]; then
+    PHYSICS_ENGINE_DIR="$(dirname "$PHYSICS_PLUGIN_PATH")"
     check_passed "Bullet Featherstone physics plugin found: $(basename "$PHYSICS_PLUGIN_PATH")"
 else
     # Fallback search
     FOUND_BULLET=$(find /usr/lib -name "libgz-physics-bullet-featherstone-plugin.so" 2>/dev/null | head -n 1 || true)
     if [ -n "$FOUND_BULLET" ]; then
+        PHYSICS_ENGINE_DIR="$(dirname "$FOUND_BULLET")"
         check_passed "Bullet Featherstone physics plugin located at: $FOUND_BULLET"
     else
         check_warn "Bullet Featherstone plugin not found at default location. DART or system default will be used."
@@ -531,71 +538,43 @@ fi
 
 # 4.3 PX4-Autopilot Airframe & SITL Target Verification
 if [ -d "$PX4_DIR/ROMFS/px4fmu_common/init.d-posix/airframes" ]; then
+    SRC_AIRFRAME_FILE="$PROJECT_ROOT/airframes/4025_gz_modular_drone"
     PX4_AIRFRAME_FILE="$PX4_DIR/ROMFS/px4fmu_common/init.d-posix/airframes/4025_gz_modular_drone"
     PX4_AIRFRAME_CMAKE="$PX4_DIR/ROMFS/px4fmu_common/init.d-posix/airframes/CMakeLists.txt"
-    if [ -f "$PX4_AIRFRAME_FILE" ]; then
-        check_passed "PX4 SITL Airframe verified at: 4025_gz_modular_drone"
+
+    if [ -f "$PX4_AIRFRAME_FILE" ] && cmp -s "$SRC_AIRFRAME_FILE" "$PX4_AIRFRAME_FILE"; then
+        check_passed "PX4 SITL Airframe verified & in sync: 4025_gz_modular_drone"
+    elif [ "$AUTO_FIX" = true ] && [ -f "$SRC_AIRFRAME_FILE" ]; then
+        cp "$SRC_AIRFRAME_FILE" "$PX4_AIRFRAME_FILE"
+        chmod +x "$PX4_AIRFRAME_FILE"
+        check_passed "Synced PX4 SITL Airframe '4025_gz_modular_drone' from repo"
+    elif [ -f "$PX4_AIRFRAME_FILE" ]; then
+        check_warn "PX4 SITL Airframe '4025_gz_modular_drone' differs from repo copy (Run with --fix to sync)"
     else
-        if [ "$AUTO_FIX" = true ]; then
-            cat << 'AIRFRAME_EOF' > "$PX4_AIRFRAME_FILE"
-#!/bin/sh
-#
-# @name Gazebo Modular Drone
-#
-# @type Quadrotor
-#
+        check_warn "PX4 SITL Airframe '4025_gz_modular_drone' missing (Run with --fix to resolve)"
+    fi
 
-. ${R}etc/init.d/rc.mc_defaults
-
-PX4_SIMULATOR=${PX4_SIMULATOR:=gz}
-PX4_GZ_WORLD=${PX4_GZ_WORLD:=default}
-PX4_SIM_MODEL=${PX4_SIM_MODEL:=modular_drone}
-
-param set-default SIM_GZ_EN 1
-
-param set-default CA_AIRFRAME 0
-param set-default CA_ROTOR_COUNT 4
-
-param set-default CA_ROTOR0_PX 0.15
-param set-default CA_ROTOR0_PY 0.15
-param set-default CA_ROTOR0_KM  0.05
-
-param set-default CA_ROTOR1_PX -0.15
-param set-default CA_ROTOR1_PY -0.15
-param set-default CA_ROTOR1_KM  0.05
-
-param set-default CA_ROTOR2_PX 0.15
-param set-default CA_ROTOR2_PY -0.15
-param set-default CA_ROTOR2_KM -0.05
-
-param set-default CA_ROTOR3_PX -0.15
-param set-default CA_ROTOR3_PY 0.15
-param set-default CA_ROTOR3_KM -0.05
-
-param set-default SIM_GZ_EC_FUNC1 101
-param set-default SIM_GZ_EC_FUNC2 102
-param set-default SIM_GZ_EC_FUNC3 103
-param set-default SIM_GZ_EC_FUNC4 104
-
-param set-default SIM_GZ_EC_MIN1 150
-param set-default SIM_GZ_EC_MIN2 150
-param set-default SIM_GZ_EC_MIN3 150
-param set-default SIM_GZ_EC_MIN4 150
-
-param set-default SIM_GZ_EC_MAX1 2200
-param set-default SIM_GZ_EC_MAX2 2200
-param set-default SIM_GZ_EC_MAX3 2200
-param set-default SIM_GZ_EC_MAX4 2200
-
-param set-default MPC_THR_HOVER 0.50
-AIRFRAME_EOF
-            chmod +x "$PX4_AIRFRAME_FILE"
-            if [ -f "$PX4_AIRFRAME_CMAKE" ] && ! grep -q "4025_gz_modular_drone" "$PX4_AIRFRAME_CMAKE"; then
-                sed -i '/4021_gz_x500_flow/a \\t4025_gz_modular_drone' "$PX4_AIRFRAME_CMAKE"
-            fi
-            check_passed "Auto-provisioned PX4 SITL Airframe '4025_gz_modular_drone'"
+    # Always verify CMakeLists.txt registers 4025_gz_modular_drone (even if file already existed)
+    if [ -f "$PX4_AIRFRAME_CMAKE" ]; then
+        if grep -q "4025_gz_modular_drone" "$PX4_AIRFRAME_CMAKE"; then
+            check_passed "PX4 airframes CMakeLists.txt registers '4025_gz_modular_drone'"
+        elif [ "$AUTO_FIX" = true ]; then
+            python3 - "$PX4_AIRFRAME_CMAKE" <<'PY_CMAKE'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+text = p.read_text(encoding="utf-8")
+if "4025_gz_modular_drone" not in text:
+    if "4021_gz_x500_flow" in text:
+        text = text.replace("4021_gz_x500_flow", "4021_gz_x500_flow\n\t4025_gz_modular_drone", 1)
+    elif "px4_add_romfs_files(" in text:
+        text = text.replace("px4_add_romfs_files(", "px4_add_romfs_files(\n\t4025_gz_modular_drone", 1)
+    else:
+        sys.exit("Could not locate anchor in CMakeLists.txt")
+    p.write_text(text, encoding="utf-8")
+PY_CMAKE
+            check_passed "Registered '4025_gz_modular_drone' in PX4 airframes CMakeLists.txt"
         else
-            check_warn "PX4 SITL Airframe '4025_gz_modular_drone' missing (Run with --fix to resolve)"
+            check_warn "PX4 airframes CMakeLists.txt does not list '4025_gz_modular_drone' (Run with --fix to register)"
         fi
     fi
 fi
@@ -634,7 +613,7 @@ log_section "📐 5. SDFormat Semantic & Kinematic Validation"
 
 export SDF_PATH="$PARTS_LIB:${SDF_PATH:-}"
 export GZ_SIM_RESOURCE_PATH="$PARTS_LIB:${GZ_SIM_RESOURCE_PATH:-}"
-export GZ_SIM_PHYSICS_ENGINE_PATH="/usr/lib/gz-physics-7/engine-plugins:${GZ_SIM_PHYSICS_ENGINE_PATH:-}"
+export GZ_SIM_PHYSICS_ENGINE_PATH="$PHYSICS_ENGINE_DIR:${GZ_SIM_PHYSICS_ENGINE_PATH:-}"
 
 if command -v gz &> /dev/null; then
     for model in "${MODELS[@]}"; do
@@ -648,6 +627,14 @@ if command -v gz &> /dev/null; then
             fi
         fi
     done
+    if [ -f "$PARTS_LIB/preview_world.sdf" ]; then
+        VALIDATION_OUTPUT=$(gz sdf -k "$PARTS_LIB/preview_world.sdf" 2>&1 || true)
+        if echo "$VALIDATION_OUTPUT" | grep -q "Valid."; then
+            check_passed "SDFormat verification passed for 'preview_world.sdf' (gz sdf -k: Valid)"
+        else
+            check_fail "SDFormat semantic error in 'preview_world.sdf':\n$VALIDATION_OUTPUT"
+        fi
+    fi
 else
     check_warn "Skipping 'gz sdf -k' check: Gazebo CLI not found in PATH."
 fi
@@ -665,7 +652,7 @@ export PATH=\"\$HOME/.local/bin:\$PATH\"
 export PARTS_LIB=\"$PARTS_LIB\"
 export GZ_SIM_RESOURCE_PATH=\"\$PARTS_LIB:\$HOME/PX4-Autopilot/Tools/simulation/gz/models:\$HOME/PX4-Autopilot/Tools/simulation/gz/worlds:\${GZ_SIM_RESOURCE_PATH:-}\"
 export SDF_PATH=\"\$PARTS_LIB:\${SDF_PATH:-}\"
-export GZ_SIM_PHYSICS_ENGINE_PATH=\"/usr/lib/gz-physics-7/engine-plugins:\${GZ_SIM_PHYSICS_ENGINE_PATH:-}\"
+export GZ_SIM_PHYSICS_ENGINE_PATH=\"$PHYSICS_ENGINE_DIR:\${GZ_SIM_PHYSICS_ENGINE_PATH:-}\"
 export PX4_GZ_PHYSICS_ENGINE=\"gz-physics-bullet-featherstone-plugin\"
 "
 
@@ -749,7 +736,7 @@ if [ "$LAUNCH_PREVIEW" = true ]; then
     log_step "Launching Standalone 3D Gazebo Sim Preview for modular_drone..."
     export GZ_SIM_RESOURCE_PATH="$PARTS_LIB:$PX4_DIR/Tools/simulation/gz/models:$PX4_DIR/Tools/simulation/gz/worlds:${GZ_SIM_RESOURCE_PATH:-}"
     export SDF_PATH="$PARTS_LIB:${SDF_PATH:-}"
-    export GZ_SIM_PHYSICS_ENGINE_PATH="/usr/lib/gz-physics-7/engine-plugins:${GZ_SIM_PHYSICS_ENGINE_PATH:-}"
+    export GZ_SIM_PHYSICS_ENGINE_PATH="$PHYSICS_ENGINE_DIR:${GZ_SIM_PHYSICS_ENGINE_PATH:-}"
     exec gz sim -v 4 --physics-engine gz-physics-bullet-featherstone-plugin "$PARTS_LIB/preview_world.sdf"
 elif [ "$LAUNCH_FULL_SIM" = true ]; then
     log_step "Launching Full Simulation Stack via start_sim.sh (-m modular_drone)..."

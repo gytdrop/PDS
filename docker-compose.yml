@@ -1,0 +1,35 @@
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pds-drone-sim:jazzy-harmonic
+    working_dir: /workspace
+    network_mode: host
+    ipc: host
+    stdin_open: true
+    tty: true
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - GZ_SIM_RESOURCE_PATH=/workspace/Parts_library
+      - SDF_PATH=/workspace/Parts_library
+      - PX4_GZ_PHYSICS_ENGINE=gz-physics-bullet-featherstone-plugin
+    volumes:
+      - .:/workspace
+
+  bridge:
+    image: pds-drone-sim:jazzy-harmonic
+    working_dir: /workspace
+    network_mode: host
+    ipc: host
+    depends_on:
+      - dev
+    command: >
+      bash -lc "source /opt/ros/jazzy/setup.bash &&
+      ros2 launch /workspace/launch/bridge.launch.py"
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+    volumes:
+      - .:/workspace
+    profiles:
+      - bridge

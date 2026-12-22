@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check shell script syntax
+        run: |
+          bash -n setup_modular_drone.sh
+          bash -n start_modular_drone.sh
+          bash -n "installed gigs/start_sim.sh"
+
+      - name: Run shellcheck (errors only)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+          shellcheck -S error setup_modular_drone.sh start_modular_drone.sh "installed gigs/start_sim.sh"
+
+      - name: Validate SDF models, inertias, geometry, and airframe parity
+        run: python3 tests/validate_models.py
+
+      - name: Verify CMake plugin builds (if gz-sim8 available)
+        run: |
+          if dpkg -s libgz-sim8-dev >/dev/null 2>&1; then
+            cmake -B plugins/custom_drone_plugin/build -S plugins/custom_drone_plugin
+            cmake --build plugins/custom_drone_plugin/build -j"$(nproc)"
+          else
+            echo "Skipping CustomDronePlugin build (libgz-sim8-dev not installed)"
+          fi

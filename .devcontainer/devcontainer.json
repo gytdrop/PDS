@@ -1,0 +1,16 @@
+{
+  "name": "PDS Modular Drone Sim (ROS 2 Jazzy + Gazebo Harmonic)",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "runArgs": ["--network=host", "--ipc=host"],
+  "containerEnv": {
+    "GZ_SIM_RESOURCE_PATH": "/workspace/Parts_library",
+    "SDF_PATH": "/workspace/Parts_library",
+    "PX4_GZ_PHYSICS_ENGINE": "gz-physics-bullet-featherstone-plugin"
+  },
+  "postCreateCommand": "python3 tests/validate_models.py"
+}
